@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pantalla de acceso unificada para el sistema de control de asistencia geolocalizado de personal y administración.">
+    <title>Acceso al Sistema - Control de Asistencia Rápida</title>
+    <link rel="stylesheet" href="/public/styles.css">
+</head>
+    <!-- Botón de acceso superior izquierdo para Administrador Principal -->
+    <div class="super-admin-link-container" style="position: absolute; top: 1.5rem; left: 1.5rem; z-index: 100;">
+        <button id="toggle-super-admin-btn" type="button" class="btn btn-secondary" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); cursor: pointer; backdrop-filter: blur(8px); display: flex; align-items: center; gap: 0.25rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Administrador Principal
+        </button>
+    </div>
+
+    <main class="login-wrapper">
+        <section class="glass-container login-card" style="transition: all 0.3s ease;">
+            <h1 class="login-title" id="main-heading">Control de Asistencia Rápida</h1>
+            <p class="login-subtitle">Ingrese sus credenciales para continuar</p>
+            
+            <form id="login-form" novalidate>
+                <div class="form-group">
+                    <label for="login-username" class="form-label">Usuario</label>
+                    <input 
+                        type="text" 
+                        id="login-username" 
+                        class="form-input" 
+                        placeholder="Ej. admin o usuario_personal" 
+                        required 
+                        autocomplete="username"
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password" class="form-label">Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="login-password" 
+                        class="form-input" 
+                        placeholder="••••••••" 
+                        required 
+                        autocomplete="current-password"
+                    >
+                </div>
+                
+                <button type="submit" id="login-submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; transition: all 0.3s ease;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.25rem;">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                        <polyline points="10 17 15 12 10 7"></polyline>
+                        <line x1="15" y1="12" x2="3" y2="12"></line>
+                    </svg>
+                    Iniciar Sesión
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <!-- Estilos específicos para el modo Super Admin -->
+    <style>
+        .superadmin-mode .login-card {
+            border-color: rgba(212, 175, 55, 0.4) !important;
+            box-shadow: 0 8px 32px 0 rgba(212, 175, 55, 0.15) !important;
+        }
+        .superadmin-mode .btn-primary {
+            background: linear-gradient(135deg, #d4af37, #b29022) !important;
+            border-color: #d4af37 !important;
+            color: #111111 !important;
+            font-weight: 700;
+        }
+        .superadmin-mode .btn-primary:hover {
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.4) !important;
+        }
+        .superadmin-mode .form-input:focus {
+            border-color: #d4af37 !important;
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2) !important;
+        }
+    </style>
+
+    <!-- Scripts de Terceros y Propios -->
+    <script src="/public/common.js"></script>
+    <script>
+        let isSuperAdmin = false;
+        const toggleBtn = document.getElementById('toggle-super-admin-btn');
+        const mainHeading = document.getElementById('main-heading');
+        const subtitle = document.querySelector('.login-subtitle');
+        const usernameInput = document.getElementById('login-username');
+        const passwordInput = document.getElementById('login-password');
+        
+        toggleBtn.addEventListener('click', () => {
+            isSuperAdmin = !isSuperAdmin;
+            if (isSuperAdmin) {
+                document.body.classList.add('superadmin-mode');
+                mainHeading.textContent = 'Administrador Principal';
+                subtitle.textContent = 'Acceso exclusivo para el administrador global del sistema';
+                usernameInput.placeholder = 'Ej. administrador';
+                toggleBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    Volver al Acceso General
+                `;
+            } else {
+                document.body.classList.remove('superadmin-mode');
+                mainHeading.textContent = 'Control de Asistencia Rápida';
+                subtitle.textContent = 'Ingrese sus credenciales para continuar';
+                usernameInput.placeholder = 'Ej. admin o usuario_personal';
+                toggleBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    Administrador Principal
+                `;
+            }
+        });
+
+        document.getElementById('login-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            
+            if (!username || !password) {
+                showToast('Por favor, rellene todos los campos requeridos.', 'error');
+                return;
+            }
+            
+            const submitButton = document.getElementById('login-submit');
+            submitButton.disabled = true;
+            submitButton.innerHTML = 'Verificando...';
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast('¡Autenticación correcta! Redirigiendo...', 'success');
+                    setTimeout(() => {
+                        if (result.role === 'superadmin') {
+                            window.location.href = '/superadmin';
+                        } else if (result.role === 'admin') {
+                            window.location.href = '/admin';
+                        } else {
+                            window.location.href = '/staff';
+                        }
+                    }, 1000);
+                } else {
+                    showToast(result.message || 'Credenciales inválidas.', 'error');
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.25rem;">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <polyline points="10 17 15 12 10 7"></polyline>
+                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                        </svg>
+                        Iniciar Sesión
+                    `;
+                }
+            } catch (error) {
+                showToast('Error de comunicación con el servidor.', 'error');
+                submitButton.disabled = false;
+                submitButton.innerHTML = 'Iniciar Sesión';
+            }
+        });
+    </script>
+</body>
+</html>

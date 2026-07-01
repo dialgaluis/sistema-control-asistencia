@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Panel de administración global para gestionar empresas sub-administradoras, asignar límites de colaboradores y personalizar logotipos.">
+    <title>Panel de Control Global - Administrador Principal</title>
+    <link rel="stylesheet" href="/public/styles.css">
+    <style>
+        /* Acentos dorados/amber para el Super Admin */
+        :root {
+            --super-accent: #d4af37;
+            --super-accent-gradient: linear-gradient(135deg, #d4af37 0%, #a07810 100%);
+            --super-accent-glow: rgba(212, 175, 55, 0.15);
+        }
+        .role-badge.superadmin {
+            background-color: var(--super-accent-glow);
+            color: var(--super-accent);
+            border: 1px solid var(--super-accent);
+        }
+        .btn-super {
+            background: var(--super-accent-gradient);
+            color: #111111;
+            border: none;
+        }
+        .btn-super:hover {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+            filter: brightness(1.1);
+        }
+        .logo-preview-container {
+            width: 100%;
+            height: 120px;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0.5rem;
+            position: relative;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.1);
+        }
+        .logo-preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .company-logo-thumbnail {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            object-fit: contain;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .limit-pill {
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .limit-pill.safe {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        .limit-pill.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        .limit-pill.full {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <header class="app-header">
+        <div class="app-logo" style="background: var(--super-accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Control de Asistencia Rápida - Super Admin</span>
+        </div>
+        <div class="user-info-section">
+            <span class="user-name" id="superadmin-display-name">Administrador Principal</span>
+            <span class="role-badge superadmin">Super Admin</span>
+            <button id="logout-btn" class="btn btn-secondary" style="padding: 0.5rem 1rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                Salir
+            </button>
+        </div>
+    </header>
+
+    <main style="flex: 1; padding: 2rem; max-width: 1600px; margin: 0 auto; width: 100%;">
+        <!-- Métricas -->
+        <section class="dashboard-grid" style="margin-bottom: 2rem;">
+            <div class="glass-container metric-card">
+                <span class="metric-title">Total Empresas (Sub-Admins)</span>
+                <span id="metric-total-admins" class="metric-value">-</span>
+            </div>
+            <div class="glass-container metric-card">
+                <span class="metric-title">Colaboradores Totales</span>
+                <span id="metric-total-workers" class="metric-value">-</span>
+            </div>
+            <div class="glass-container metric-card">
+                <span class="metric-title">Capacidad Global Asignada</span>
+                <span id="metric-total-limit" class="metric-value">-</span>
+            </div>
+        </section>
+
+        <!-- Layout Central -->
+        <div class="admin-main-layout" style="display: grid; grid-template-columns: 350px 1fr; gap: 2rem; align-items: start;">
+            <!-- Formulario Crear/Editar Empresa -->
+            <aside class="glass-container">
+                <h2 class="modal-title" id="form-title" style="margin-bottom: 1.25rem;">Registrar Nueva Empresa</h2>
+                <form id="subadmin-form" enctype="multipart/form-data">
+                    <input type="hidden" id="subadmin-id" name="id" value="">
+                    
+                    <div class="form-group">
+                        <label for="subadmin-company" class="form-label">Nombre de la Empresa</label>
+                        <input type="text" id="subadmin-company" name="company_name" class="form-input" required placeholder="Ej. Corporación Rápida S.A.">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subadmin-username" class="form-label">Usuario Administrador</label>
+                        <input type="text" id="subadmin-username" name="username" class="form-input" required placeholder="Ej. admin_empresa">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subadmin-password" class="form-label" id="password-label">Contraseña</label>
+                        <input type="password" id="subadmin-password" name="password" class="form-input" required placeholder="Contraseña">
+                        <small class="form-label" id="password-help" style="font-weight: normal; font-size: 0.75rem; color: var(--text-secondary); display: none;">Deje vacío para conservar la contraseña actual.</small>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                        <div class="form-group">
+                            <label for="subadmin-firstname" class="form-label">Contacto (Nombre)</label>
+                            <input type="text" id="subadmin-firstname" name="first_name" class="form-input" required placeholder="Nombre">
+                        </div>
+                        <div class="form-group">
+                            <label for="subadmin-lastname" class="form-label">Contacto (Apellido)</label>
+                            <input type="text" id="subadmin-lastname" name="last_name" class="form-input" required placeholder="Apellido">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subadmin-limit" class="form-label">Límite de Trabajadores</label>
+                        <input type="number" id="subadmin-limit" name="max_workers" class="form-input" required min="1" value="10" placeholder="Ej. 10">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subadmin-logo" class="form-label">Logotipo de la Empresa</label>
+                        <input type="file" id="subadmin-logo" name="company_logo" class="form-input" accept="image/*" style="padding: 0.4rem;">
+                        <div class="logo-preview-container" id="logo-preview-container">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;" id="logo-preview-placeholder">Sin logotipo cargado</span>
+                            <img src="" id="logo-preview-img" class="logo-preview-image" style="display: none;" alt="Vista previa">
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 1.5rem;">
+                        <button type="submit" id="submit-btn" class="btn btn-super" style="width: 100%;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>Crear Sub-Administrador</span>
+                        </button>
+                        <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="width: 100%; display: none;">
+                            Cancelar Edición
+                        </button>
+                    </div>
+                </form>
+            </aside>
+
+            <!-- Tabla de Empresas Registradas -->
+            <section class="logs-section" style="width: 100%;">
+                <div class="glass-container" style="width: 100%;">
+                    <h2 class="modal-title" style="margin-bottom: 1.25rem;">Empresas y Sub-Administradores Registrados</h2>
+                    <div class="table-wrapper" style="overflow-x: auto; width: 100%;">
+                        <table class="data-table" id="companies-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">Logo</th>
+                                    <th>Empresa</th>
+                                    <th>Contacto Principal</th>
+                                    <th>Usuario</th>
+                                    <th style="width: 180px; text-align: center;">Trabajadores (Consumo)</th>
+                                    <th style="width: 120px; text-align: center;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="companies-table-body">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 2rem;">Cargando empresas...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="/public/common.js"></script>
+    <script src="/public/superadmin.js"></script>
+</body>
+</html>
